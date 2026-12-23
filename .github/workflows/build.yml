@@ -1,29 +1,38 @@
 
-name: Build CobraCompiler
+name: Build CobraCompiler EXE
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: windows-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Compile EXE
+      - name: Compile CobraCompiler
         shell: cmd
         run: |
-          cl /std:c++17 /EHsc /O2 /DUNICODE /D_UNICODE CobraCompiler.cpp /link /SUBSYSTEM:WINDOWS comctl32.lib comdlg32.lib shell32.lib
+          cl /nologo /std:c++17 /EHsc /O2 /DUNICODE /D_UNICODE CobraCompiler.cpp /link /SUBSYSTEM:WINDOWS user32.lib gdi32.lib comctl32.lib comdlg32.lib shell32.lib /OUT:CobraCompiler.exe
 
-      - name: Upload EXE
+      - name: Verify EXE
+        shell: cmd
+        run: |
+          if not exist CobraCompiler.exe exit /b 1
+          dir CobraCompiler.exe
+
+      - name: Upload EXE Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CobraCompiler-EXE
+          name: CobraCompiler-Windows-x64
           path: CobraCompiler.exe
+          if-no-files-found: error
+          retention-days: 30
